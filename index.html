@@ -105,6 +105,13 @@ details summary{font-size:19px;font-weight:700;color:var(--mute);cursor:pointer;
 .tog input{width:30px;height:30px;min-height:0;flex:none}
 footer{flex:none;text-align:center;padding:4px 18px 28px}
 footer a{color:var(--mute);font-size:16px;display:inline-block;padding:12px}
+.wl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.wl li{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px;font-size:21px;font-weight:700}
+.wl li span{flex:1;overflow-wrap:anywhere}
+.wl li button{flex:none;width:56px;min-height:56px;padding:0;background:transparent;color:var(--red);border:2px solid var(--line);font-size:22px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.addrow button{width:auto;padding:0 18px}
+@media(max-width:420px){.addrow{grid-template-columns:1fr}.addrow button{width:100%}}
 </style>
 <main><div class="wrap">
 
@@ -135,7 +142,10 @@ footer a{color:var(--mute);font-size:16px;display:inline-block;padding:12px}
   <section class="view" id="v-persona">
     <button class="back" data-go="ver">← Ver otra persona</button>
     <div id="personCard"></div>
-    <div class="stack next"><button class="b-sec" data-go="inicio">🏠 Volver al inicio</button></div>
+    <div class="stack next">
+      <button class="b-red" id="editThis">✏️ Agregar o cambiar regalos</button>
+      <button class="b-sec" data-go="inicio">🏠 Volver al inicio</button>
+    </div>
   </section>
 
   <!-- Escribir 1: nombre -->
@@ -153,8 +163,12 @@ footer a{color:var(--mute);font-size:16px;display:inline-block;padding:12px}
     <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
     <p class="pl">Paso 2 de 3</p>
     <p class="q"><span id="hola"></span>¿qué te gustaría recibir?</p>
-    <textarea id="ideas" maxlength="600" placeholder="Una idea en cada renglón. Ej.:&#10;Una bufanda de lana&#10;Un libro de recetas&#10;Chocolates" aria-label="Tus ideas de regalo"></textarea>
-    <p class="hint">Escribe una idea en cada renglón.</p>
+    <ul class="wl" id="wishList"></ul>
+    <div class="addrow">
+      <input id="newWish" maxlength="120" placeholder="Escribe un regalo" aria-label="Nuevo regalo" enterkeyhint="done">
+      <button class="b-gold" id="addWish">＋ Agregar</button>
+    </div>
+    <p class="hint" id="wishHint">Escribe un regalo y toca <b>＋ Agregar</b>. Puedes agregar hasta 10.</p>
     <details id="noteBox"><summary>➕ Agregar tallas o colores (opcional)</summary>
       <input id="note" maxlength="200" placeholder="Ej.: talla M, me gusta el azul" aria-label="Tallas o colores">
     </details>
@@ -179,8 +193,9 @@ footer a{color:var(--mute);font-size:16px;display:inline-block;padding:12px}
   <section class="view" id="v-listo">
     <p class="done">🎄</p>
     <p class="q" style="text-align:center">¡Listo! Tu lista quedó guardada</p>
-    <p style="text-align:center;font-size:21px">Ya todos la pueden ver. Si quieres cambiarla, vuelve a tocar tu nombre.</p>
+    <p style="text-align:center;font-size:21px">Ya todos la pueden ver.</p>
     <div class="stack next">
+      <button class="b-red" id="addMore">➕ Agregar más regalos</button>
       <button class="b-gold" data-go="ver">🎁 Ver las listas de los demás</button>
       <button class="b-sec" data-go="inicio">🏠 Volver al inicio</button>
     </div>
@@ -289,14 +304,33 @@ function render(v){
 }
 
 /* ---------- formulario ---------- */
+let draft = [], lastMe = null;
 function readForm(){
   const p = byId(me);
-  const wishes = $('ideas').value.split('\n').map(s => s.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean).slice(0, 10);
-  return {name: p ? p.name : '', wishes, note: $('note').value.trim().slice(0, 200)};
+  return {name: p ? p.name : '', wishes: draft.slice(0, 10), note: $('note').value.trim().slice(0, 200)};
 }
+function drawWishes(){
+  $('wishList').innerHTML = draft.map((w, i) => `<li><span>${esc(w)}</span><button data-rm="${i}" aria-label="Quitar ${esc(w)}">✕</button></li>`).join('');
+  const full = draft.length >= 10;
+  $('newWish').disabled = full; $('addWish').disabled = full;
+  $('wishHint').innerHTML = full ? 'Ya tienes 10 regalos, el máximo. Quita uno con ✕ si quieres cambiarlo.'
+    : (draft.length ? 'Para agregar otro, escríbelo y toca <b>＋ Agregar</b>. Para quitar uno, toca <b>✕</b>.' : 'Escribe un regalo y toca <b>＋ Agregar</b>. Puedes agregar hasta 10.');
+}
+function addWish(){
+  const t = $('newWish').value.trim();
+  if (!t) { say('rMsg', 'Escribe el regalo en el cuadro ☝️', true); $('newWish').focus(); return false; }
+  if (draft.length >= 10) return false;
+  draft.push(t); $('newWish').value = ''; say('rMsg', ''); drawWishes(); return true;
+}
+$('addWish').onclick = () => { if (addWish()) $('newWish').focus(); };
+$('newWish').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addWish(); } });
+$('wishList').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { draft.splice(+b.dataset.rm, 1); drawWishes(); } });
+function editPerson(id){ const p = byId(id); if (!p) return; load(p); go('regalos'); }
+$('editThis').onclick = () => editPerson(current);
+$('addMore').onclick = () => editPerson(lastMe);
 function load(p){
   me = p ? p.id : null;
-  $('ideas').value = p ? p.wishes.join('\n') : '';
+  draft = p ? [...p.wishes] : []; $('newWish').value = ''; drawWishes();
   $('note').value = p ? (p.note || '') : '';
   $('noteBox').open = !!(p && p.note);
 }
@@ -305,10 +339,11 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
   const see = e.target.closest('[data-see]'); if (see) { go('p-' + see.dataset.see); return; }
   const mine = e.target.closest('[data-mine]');
-  if (mine) { const p = byId(mine.dataset.mine); if (me !== p.id || !$('ideas').value.trim()) load(p); go('regalos'); }
+  if (mine) { const p = byId(mine.dataset.mine); if (me !== p.id) load(p); go('regalos'); }
 });
 $('toRevisar').onclick = () => {
-  if (!readForm().wishes.length) { say('rMsg', 'Escribe al menos un regalo ☝️', true); $('ideas').focus(); return; }
+  if ($('newWish').value.trim()) addWish();
+  if (!draft.length) { say('rMsg', 'Agrega al menos un regalo ☝️', true); $('newWish').focus(); return; }
   go('revisar');
 };
 $('save').onclick = async () => {
@@ -318,7 +353,7 @@ $('save').onclick = async () => {
   try {
     await saveList(me, f.wishes, f.note);
     const p = byId(me); if (p) { p.wishes = f.wishes; p.note = f.note; }
-    load(null); go('listo');
+    lastMe = me; load(null); go('listo');
   } catch {
     say('sMsg', 'No se pudo guardar. Revisa tu internet y toca el botón otra vez.', true);
   } finally { busy = false; $('save').disabled = false; }
