@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa en familia</title>
+<meta name="claude:search" content="Lista de deseos para un intercambio de regalos de Secret Santa (amigo secreto) en familia, hecha como un paso a paso muy fácil para el celular. Primero se elige entre ver la lista de alguien o escribir la propia; luego se toca un nombre, se escriben los regalos y se guardan sin iniciar sesión. Diseño navideño en rojo, verde pino y dorado, con letra grande.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#a3171f;--redd:#7a0f16;--pine:#1d4d33;--gold:#f0b93a;--wa:#1f8f4e;--bg:light-dark(#fbf6ef,#14100f);--card:light-dark(#ffffff,#221b19);--ink:light-dark(#1d1514,#f6ede4);--mute:light-dark(#5e504b,#c9b8b0);--line:light-dark(#e3d6c8,#3a2f2c);--acc:light-dark(#a3171f,#f0b93a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:"Mountains of Christmas",cursive;line-height:1.05;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;width:100%}
+button,input,textarea{font:inherit}
+button,.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;border-radius:20px;border:0;padding:0 22px;font-weight:800;font-size:22px;cursor:pointer;text-decoration:none;text-align:center}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+input,textarea{width:100%;min-height:64px;border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);color:var(--ink);font-size:21px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;position:relative;overflow:hidden;flex:none}
+.garland{display:block;width:100%;height:40px}
+header .wrap{display:flex;align-items:center;gap:12px;padding-bottom:16px;position:relative}
+.tree{flex:none;width:64px}
+header h1{font-size:clamp(36px,9vw,54px);cursor:pointer}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff8 1.5px,transparent 2px),radial-gradient(circle,#fff5 1px,transparent 1.5px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;animation:fall 16s linear infinite}
+@keyframes fall{to{background-position:0 460px,13px 307px}}
+</style>
+<header>
+  <div class="snow"></div>
+  <svg class="garland" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 4 Q150 36 300 4 T600 4 T900 4 T1200 4" fill="none" stroke="#1d4d33" stroke-width="10"/>
+    <g fill="#f0b93a"><circle cx="150" cy="21" r="8"/><circle cx="450" cy="21" r="8"/><circle cx="750" cy="21" r="8"/><circle cx="1050" cy="21" r="8"/></g>
+    <g fill="#fff"><circle cx="75" cy="14" r="5"/><circle cx="375" cy="14" r="5"/><circle cx="675" cy="14" r="5"/><circle cx="975" cy="14" r="5"/></g>
+  </svg>
+  <div class="wrap">
+    <svg class="tree" viewBox="0 0 200 230" aria-hidden="true">
+      <polygon points="100,8 106,22 121,22 109,31 114,45 100,36 86,45 91,31 79,22 94,22" fill="#f0b93a"/>
+      <polygon points="100,34 150,100 50,100" fill="#1d4d33"/><polygon points="100,66 166,148 34,148" fill="#1f5a3a"/><polygon points="100,104 182,196 18,196" fill="#1d4d33"/>
+      <rect x="88" y="196" width="24" height="20" fill="#5b3a26"/>
+      <g fill="#f0b93a"><circle cx="82" cy="88" r="8"/><circle cx="124" cy="128" r="9"/><circle cx="70" cy="170" r="9"/><circle cx="140" cy="180" r="8"/></g>
+      <g fill="#fff"><circle cx="112" cy="82" r="7"/><circle cx="76" cy="132" r="7"/><circle cx="106" cy="166" r="8"/></g>
+    </svg>
+    <h1 id="title">Secret Santa en familia</h1>
+  </div>
+</header>
+
+<style>
+main{flex:1;padding:22px 0 30px}
+.view{display:none}
+.view.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.q{font-size:clamp(28px,7vw,36px);font-weight:800;line-height:1.15;margin:4px 0 18px}
+.prog{display:flex;gap:8px;margin-bottom:12px}
+.prog i{flex:1;height:8px;border-radius:8px;background:var(--line)}
+.prog i.on{background:var(--red)}
+.pl{font-size:17px;color:var(--mute);font-weight:700;margin:0 0 4px}
+.stack{display:grid;gap:14px}
+.big{min-height:96px;font-size:25px;border-radius:24px}
+.b-gold{background:var(--gold);color:#1d1514}
+.b-red{background:var(--red);color:#fff}
+.b-pine{background:var(--pine);color:#fff}
+.b-wa{background:var(--wa);color:#fff;min-height:84px;font-size:24px}
+.b-sec{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:20px}
+.back{background:transparent;color:var(--mute);border:0;min-height:52px;justify-content:flex-start;padding:0;font-size:20px;width:auto;margin-bottom:6px}
+.next{margin-top:18px}
+.hint{margin:10px 0 0;color:var(--mute);font-size:18px}
+.msg{min-height:1.5em;font-weight:800;font-size:20px;margin-top:14px;color:var(--wa)}
+.msg.err{color:var(--red)}
+.facts{display:grid;gap:10px;margin-bottom:22px}
+.fact{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px}
+.fact .ic{font-size:28px}
+.fact b{display:block;font-size:16px;color:var(--mute);font-weight:700}
+.fact span{font-size:22px;font-weight:800}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.name{min-height:76px;background:var(--card);color:var(--ink);border:2px solid var(--line);justify-content:flex-start;font-size:23px;text-align:start}
+.name small{display:block;font-size:15px;font-weight:700;color:var(--mute)}
+.name.ok small{color:var(--wa)}
+.name.pend .ini{background:var(--line);color:var(--mute)}
+.wait{padding:22px 18px;font-size:21px;text-align:center}
+.ini{flex:none;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1d1514;display:grid;place-items:center;font-weight:800;font-size:19px}
+.empty{text-align:center;padding:28px 18px;border:3px dashed var(--line);border-radius:22px;font-size:21px}
+textarea{min-height:200px;line-height:1.5;resize:vertical}
+details summary{font-size:19px;font-weight:700;color:var(--mute);cursor:pointer;min-height:52px;display:flex;align-items:center}
+.or{text-align:center;color:var(--mute);font-weight:700;margin:22px 0 12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden}
+.card .top{background:var(--red);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.card h3{margin:0;font-size:28px;line-height:1.15}
+.card ul{margin:0;padding:18px 18px 8px 44px;font-size:22px}
+.card li{margin-bottom:12px}
+.card li a{color:var(--acc);font-weight:800;margin-left:6px;white-space:nowrap}
+.card .note{margin:0 18px 16px;color:var(--mute);font-size:19px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.acts button{min-height:54px;font-size:18px}
+.done{text-align:center;font-size:72px;line-height:1}
+.cfgf{display:grid;gap:14px}
+.cfgf label{font-weight:700;font-size:18px;display:block;margin-bottom:4px}
+.tog{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;min-height:52px}
+.tog input{width:30px;height:30px;min-height:0;flex:none}
+footer{flex:none;text-align:center;padding:4px 18px 28px}
+footer a{color:var(--mute);font-size:16px;display:inline-block;padding:12px}
+</style>
+<main><div class="wrap">
+
+  <div class="msg err" id="netMsg" role="alert" style="margin:0 0 12px;min-height:0"></div>
+
+  <!-- Inicio -->
+  <section class="view" id="v-inicio">
+    <div class="facts">
+      <div class="fact"><span class="ic">📅</span><div><b>Cuándo</b><span id="fDate">…</span></div></div>
+      <div class="fact"><span class="ic">💰</span><div><b>Presupuesto</b><span id="fBudget">…</span></div></div>
+      <div class="fact"><span class="ic">🏠</span><div><b>Dónde</b><span id="fPlace">…</span></div></div>
+    </div>
+    <p class="q">¿Qué quieres hacer?</p>
+    <div class="stack">
+      <button class="big b-gold" data-go="ver">🎁 Ver la lista de alguien</button>
+      <button class="big b-red" data-go="nombre">✍️ Escribir mi lista</button>
+    </div>
+  </section>
+
+  <!-- Ver: elegir persona -->
+  <section class="view" id="v-ver">
+    <button class="back" data-go="inicio">← Atrás</button>
+    <p class="q">¿De quién quieres ver la lista?</p>
+    <div class="names" id="verNames"></div>
+  </section>
+
+  <!-- Ver: una persona -->
+  <section class="view" id="v-persona">
+    <button class="back" data-go="ver">← Ver otra persona</button>
+    <div id="personCard"></div>
+    <div class="stack next"><button class="b-sec" data-go="inicio">🏠 Volver al inicio</button></div>
+  </section>
+
+  <!-- Escribir 1: nombre -->
+  <section class="view" id="v-nombre">
+    <button class="back" data-go="inicio">← Atrás</button>
+    <div class="prog"><i class="on"></i><i></i><i></i></div>
+    <p class="pl">Paso 1 de 3</p>
+    <p class="q">¿Quién eres? Toca tu nombre</p>
+    <div class="names" id="mineNames"></div>
+  </section>
+
+  <!-- Escribir 2: regalos -->
+  <section class="view" id="v-regalos">
+    <button class="back" data-go="nombre">← Atrás</button>
+    <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="pl">Paso 2 de 3</p>
+    <p class="q"><span id="hola"></span>¿qué te gustaría recibir?</p>
+    <textarea id="ideas" maxlength="600" placeholder="Una idea en cada renglón. Ej.:&#10;Una bufanda de lana&#10;Un libro de recetas&#10;Chocolates" aria-label="Tus ideas de regalo"></textarea>
+    <p class="hint">Escribe una idea en cada renglón.</p>
+    <details id="noteBox"><summary>➕ Agregar tallas o colores (opcional)</summary>
+      <input id="note" maxlength="200" placeholder="Ej.: talla M, me gusta el azul" aria-label="Tallas o colores">
+    </details>
+    <div class="msg" id="rMsg" role="status"></div>
+    <button class="b-red next" id="toRevisar">Siguiente →</button>
+  </section>
+
+  <!-- Escribir 3: guardar -->
+  <section class="view" id="v-revisar">
+    <button class="back" data-go="regalos">← Atrás</button>
+    <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <p class="pl">Paso 3 de 3</p>
+    <p class="q">Así se verá tu lista</p>
+    <div id="preview"></div>
+    <div class="stack next">
+      <button class="b-wa" id="save">✅ Guardar mi lista</button>
+    </div>
+    <div class="msg" id="sMsg" role="status"></div>
+  </section>
+
+  <!-- Listo -->
+  <section class="view" id="v-listo">
+    <p class="done">🎄</p>
+    <p class="q" style="text-align:center">¡Listo! Tu lista quedó guardada</p>
+    <p style="text-align:center;font-size:21px">Ya todos la pueden ver. Si quieres cambiarla, vuelve a tocar tu nombre.</p>
+    <div class="stack next">
+      <button class="b-gold" data-go="ver">🎁 Ver las listas de los demás</button>
+      <button class="b-sec" data-go="inicio">🏠 Volver al inicio</button>
+    </div>
+  </section>
+
+</div></main>
+<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p></footer>
+
+<script src="config.js"></script>
+<script>
+const CFG = window.SANTA_CONFIG || {};
+const SUPABASE_URL = (CFG.url || '').trim();
+const SUPABASE_ANON_KEY = (CFG.anonKey || '').trim();
+{
+const $ = id => document.getElementById(id);
+const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+const API = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/';
+const H = {apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json'};
+
+let people = [], settings = {}, me = null, current = null, busy = false, loaded = false;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = n => n.trim().split(/\s+/).slice(0,2).map(w => w[0] || '').join('').toUpperCase();
+const fmtBudget = b => /^\d{4,}$/.test(b) ? '$' + Number(b).toLocaleString('es-CO') : b;
+const byId = id => people.find(p => p.id === id);
+const say = (el, t, err) => { $(el).textContent = t; $(el).classList.toggle('err', !!err); };
+
+/* ---------- datos ---------- */
+const DEMO_DATA = {settings: {title: 'Secret Santa en familia', date: 'Algun Dia de Dic', budget: '150000', place: 'Casa De Isa o Alma'},
+  people: ['Alma Lucia','Ana Maria','Andres','Daniel','Isabela','Juanita','Juliana'].map(n => ({id: n.toLowerCase().replace(/\s+/g,'-'), name: n, wishes: [], note: ''}))};
+function demoGet(){ try { return JSON.parse(localStorage.getItem('ss-demo')) || DEMO_DATA; } catch { return DEMO_DATA; } }
+
+async function fetchAll(){
+  if (DEMO){ const d = demoGet(); settings = d.settings; people = d.people; return; }
+  const [a, b] = await Promise.all([
+    fetch(API + 'santa_lists?select=*&order=name', {headers: H}),
+    fetch(API + 'santa_settings?select=*&id=eq.1', {headers: H})
+  ]);
+  if (!a.ok || !b.ok) throw new Error('http');
+  people = await a.json();
+  settings = (await b.json())[0] || {};
+}
+async function saveList(id, wishes, note){
+  if (DEMO){
+    const d = demoGet(); const p = d.people.find(x => x.id === id); p.wishes = wishes; p.note = note;
+    try { localStorage.setItem('ss-demo', JSON.stringify(d)); } catch {}
+    return;
+  }
+  const r = await fetch(API + 'santa_lists?id=eq.' + encodeURIComponent(id), {
+    method: 'PATCH', headers: {...H, Prefer: 'return=representation'},
+    body: JSON.stringify({wishes, note, updated_at: new Date().toISOString()})
+  });
+  if (!r.ok || !(await r.json()).length) throw new Error('save');
+}
+async function refresh(){
+  try { await fetchAll(); loaded = true; say('netMsg', DEMO ? 'Modo prueba: falta conectar la base de datos (las listas se guardan solo en este celular).' : ''); }
+  catch { say('netMsg', 'No pudimos cargar las listas. Revisa tu internet e intenta de nuevo.', true); }
+}
+
+/* ---------- vistas ---------- */
+function wishHtml(w){
+  const m = w.match(/https:\/\/\S+/i);
+  if (!m) return esc(w);
+  const text = w.replace(m[0], '').trim();
+  return esc(text || 'Ver enlace') + ` <a href="${esc(m[0])}" target="_blank" rel="noopener">ver ↗</a>`;
+}
+function cardHtml(p){
+  const body = p.wishes.length
+    ? `<ul>${p.wishes.map(w => `<li>${wishHtml(w)}</li>`).join('')}</ul>${p.note ? `<p class="note">👕 ${esc(p.note)}</p>` : ''}`
+    : `<p class="wait">${esc(p.name)} todavía no ha escrito su lista.<br>Vuelve a mirar más tarde 🎄</p>`;
+  return `<article class="card"><div class="top"><div class="ini">${esc(initials(p.name))}</div><h3>${esc(p.name)}</h3></div>${body}</article>`;
+}
+const nameBtn = (p, attr, sub) => {
+  const has = p.wishes.length > 0;
+  return `<button class="name ${has ? 'ok' : 'pend'}" ${attr}="${esc(p.id)}"><span class="ini">${esc(initials(p.name))}</span><span>${esc(p.name)}<small>${sub(has)}</small></span></button>`;
+};
+const loadingHtml = '<p class="hint">Cargando…</p>';
+
+const views = ['inicio','ver','persona','nombre','regalos','revisar','listo'];
+function go(v){ if (location.hash !== '#' + v) location.hash = v; else show(); }
+function show(){
+  let v = location.hash.slice(1) || 'inicio';
+  if (v.startsWith('p-')) { current = v.slice(2); v = 'persona'; }
+  if (!views.includes(v)) v = 'inicio';
+  if (loaded && v === 'persona' && !byId(current)) v = 'ver';
+  if ((v === 'regalos' || v === 'revisar') && !byId(me)) v = 'nombre';
+  if (v === 'revisar' && !readForm().wishes.length) v = 'regalos';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  render(v);
+  window.scrollTo(0, 0);
+  if (['ver','persona','nombre','inicio'].includes(v)) refresh().then(() => render(v));
+}
+addEventListener('hashchange', show);
+$('title').onclick = () => go('inicio');
+
+function render(v){
+  $('title').textContent = settings.title || 'Secret Santa en familia';
+  $('fDate').textContent = loaded ? (settings.date || 'Por definir') : '…';
+  $('fBudget').textContent = loaded ? (settings.budget ? fmtBudget(settings.budget) : 'Por definir') : '…';
+  $('fPlace').textContent = loaded ? (settings.place || 'Por definir') : '…';
+  if (v === 'ver') $('verNames').innerHTML = loaded ? people.map(p => nameBtn(p, 'data-see', h => h ? 'Ya tiene lista ✓' : 'Aún sin lista')).join('') : loadingHtml;
+  if (v === 'persona'){ const p = byId(current); $('personCard').innerHTML = p ? cardHtml(p) : (loaded ? '<p class="wait">No encontramos a esa persona.</p>' : loadingHtml); }
+  if (v === 'nombre') $('mineNames').innerHTML = loaded ? people.map(p => nameBtn(p, 'data-mine', h => h ? 'Ya escribiste — toca para cambiar' : '')).join('') : loadingHtml;
+  if (v === 'regalos'){ const p = byId(me); $('hola').textContent = p ? p.name.split(' ')[0] + ', ' : ''; say('rMsg', ''); }
+  if (v === 'revisar'){ const f = readForm(); $('preview').innerHTML = cardHtml({name: f.name, wishes: f.wishes, note: f.note}); say('sMsg', ''); }
+}
+
+/* ---------- formulario ---------- */
+function readForm(){
+  const p = byId(me);
+  const wishes = $('ideas').value.split('\n').map(s => s.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean).slice(0, 10);
+  return {name: p ? p.name : '', wishes, note: $('note').value.trim().slice(0, 200)};
+}
+function load(p){
+  me = p ? p.id : null;
+  $('ideas').value = p ? p.wishes.join('\n') : '';
+  $('note').value = p ? (p.note || '') : '';
+  $('noteBox').open = !!(p && p.note);
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+  const see = e.target.closest('[data-see]'); if (see) { go('p-' + see.dataset.see); return; }
+  const mine = e.target.closest('[data-mine]');
+  if (mine) { const p = byId(mine.dataset.mine); if (me !== p.id || !$('ideas').value.trim()) load(p); go('regalos'); }
+});
+$('toRevisar').onclick = () => {
+  if (!readForm().wishes.length) { say('rMsg', 'Escribe al menos un regalo ☝️', true); $('ideas').focus(); return; }
+  go('revisar');
+};
+$('save').onclick = async () => {
+  if (busy) return;
+  busy = true; $('save').disabled = true; say('sMsg', 'Guardando…');
+  const f = readForm();
+  try {
+    await saveList(me, f.wishes, f.note);
+    const p = byId(me); if (p) { p.wishes = f.wishes; p.note = f.note; }
+    load(null); go('listo');
+  } catch {
+    say('sMsg', 'No se pudo guardar. Revisa tu internet y toca el botón otra vez.', true);
+  } finally { busy = false; $('save').disabled = false; }
+};
+
+show();
+}
+</script>
+</body>
+</html>
