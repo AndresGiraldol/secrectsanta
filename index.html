@@ -198,7 +198,7 @@ const SUPABASE_ANON_KEY = (CFG.anonKey || '').trim();
 const $ = id => document.getElementById(id);
 const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 const API = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/';
-const H = {apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json'};
+const H = {apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(SUPABASE_ANON_KEY.startsWith('eyJ') ? {Authorization: 'Bearer ' + SUPABASE_ANON_KEY} : {})};
 
 let people = [], settings = {}, me = null, current = null, busy = false, loaded = false;
 
