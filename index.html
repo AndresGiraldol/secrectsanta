@@ -87,7 +87,7 @@ main{flex:1;padding:22px 0 30px}
 .ini{flex:none;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1d1514;display:grid;place-items:center;font-weight:800;font-size:19px}
 .empty{text-align:center;padding:28px 18px;border:3px dashed var(--line);border-radius:22px;font-size:21px}
 textarea{min-height:200px;line-height:1.5;resize:vertical}
-details summary{font-size:19px;font-weight:700;color:var(--mute);cursor:pointer;min-height:52px;display:flex;align-items:center}
+
 .or{text-align:center;color:var(--mute);font-weight:700;margin:22px 0 12px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden}
 .card .top{background:var(--red);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:14px}
@@ -112,9 +112,11 @@ footer a{color:var(--mute);font-size:16px;display:inline-block;padding:12px}
 .wl li img,.card li img{flex:none;width:56px;height:56px;object-fit:cover;border-radius:12px;background:var(--line)}
 .wl li small{display:block;font-size:15px;font-weight:700;color:var(--mute)}
 .addbox{display:grid;gap:10px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:12px}
-.addbox details{display:grid;gap:10px}
-.addbox details[open]>*:not(summary){margin-top:10px}
-.addbox summary{min-height:48px}
+[hidden]{display:none!important}
+.tgl{background:transparent;color:var(--mute);border:0;min-height:52px;padding:0;justify-content:flex-start;font-size:19px;font-weight:700;text-align:start}
+.tgl[aria-expanded=true]{color:var(--ink)}
+.panel{display:grid;gap:10px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .pprev{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700}
 .pprev img{width:72px;height:72px;object-fit:cover;border-radius:14px;background:var(--line)}
 .pprev span{flex:1}
@@ -179,18 +181,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <ul class="wl" id="wishList"></ul>
     <div class="addbox">
       <input id="newWish" maxlength="120" placeholder="Escribe un regalo" aria-label="Nuevo regalo" enterkeyhint="done">
-      <details id="extras"><summary>🔗 📷 Agregar link o foto (opcional)</summary>
+      <button type="button" class="tgl" data-tgl="extras" aria-expanded="false" aria-controls="extras">🔗 📷 Agregar link o foto (opcional)</button>
+      <div class="panel" id="extras" hidden>
         <input id="newLink" type="url" inputmode="url" maxlength="500" placeholder="Pega aquí el link de la tienda" aria-label="Link del regalo (opcional)">
-        <label class="btn b-sec" id="photoBtn" for="newPhoto" tabindex="0" role="button">📷 Agregar una foto</label>
-        <input id="newPhoto" type="file" accept="image/*" hidden>
+        <button type="button" class="b-sec" id="photoBtn">📷 Agregar una foto</button>
+        <input id="newPhoto" class="vh" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
         <div class="pprev" id="photoPrev" hidden><img id="photoImg" alt="Foto del regalo"><span id="photoState"></span><button type="button" id="photoDel" aria-label="Quitar foto">✕</button></div>
-      </details>
+      </div>
       <button class="b-gold" id="addWish">＋ Agregar</button>
     </div>
     <p class="hint" id="wishHint">Escribe un regalo y toca <b>＋ Agregar</b>. Puedes agregar hasta 10.</p>
-    <details id="noteBox"><summary>➕ Agregar tallas o colores (opcional)</summary>
+    <button type="button" class="tgl" data-tgl="noteBox" aria-expanded="false" aria-controls="noteBox">➕ Agregar tallas o colores (opcional)</button>
+    <div class="panel" id="noteBox" hidden>
       <input id="note" maxlength="200" placeholder="Ej.: talla M, me gusta el azul" aria-label="Tallas o colores">
-    </details>
+    </div>
     <div class="msg" id="rMsg" role="status"></div>
     <button class="b-red next" id="toRevisar">Siguiente →</button>
   </section>
@@ -389,13 +393,13 @@ function setPhoto(url, state){
   $('photoState').textContent = state || (photo ? 'Foto lista ✓' : '');
   $('photoBtn').textContent = photo ? '📷 Cambiar la foto' : '📷 Agregar una foto';
 }
-function clearAdd(){ $('newWish').value = ''; $('newLink').value = ''; setPhoto(''); $('extras').open = false; }
+function clearAdd(){ $('newWish').value = ''; $('newLink').value = ''; setPhoto(''); setOpen('extras', false); }
 function addWish(){
   if (uploading) { say('rMsg', 'Espera a que termine de subir la foto…', true); return false; }
   const t = $('newWish').value.trim();
   if (!t) { say('rMsg', 'Escribe el regalo en el cuadro ☝️', true); $('newWish').focus(); return false; }
   const link = fixLink($('newLink').value);
-  if (link === null) { say('rMsg', 'Ese link no parece válido. Cópialo completo desde la tienda.', true); $('extras').open = true; $('newLink').focus(); return false; }
+  if (link === null) { say('rMsg', 'Ese link no parece válido. Cópialo completo desde la tienda.', true); setOpen('extras', true); $('newLink').focus(); return false; }
   if (draft.length >= 10) return false;
   const item = {t}; if (link) item.link = link; if (photo) item.img = photo;
   draft.push(item); clearAdd(); say('rMsg', ''); drawWishes(); return true;
@@ -409,7 +413,9 @@ $('newPhoto').addEventListener('change', async e => {
   catch { setPhoto(''); say('rMsg', 'No se pudo subir la foto. Intenta con otra o agrega el regalo sin foto.', true); }
   finally { uploading = false; drawWishes(); }
 });
-$('photoBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('newPhoto').click(); } });
+$('photoBtn').onclick = () => { if (!uploading) $('newPhoto').click(); };
+function setOpen(id, on){ $(id).hidden = !on; const b = document.querySelector(`[data-tgl="${id}"]`); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+document.querySelectorAll('[data-tgl]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.tgl, on = $(id).hidden; setOpen(id, on); if (on) $(id).querySelector('input').focus(); }));
 $('photoDel').onclick = () => setPhoto('');
 $('addWish').onclick = () => { if (addWish()) $('newWish').focus(); };
 $('newWish').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addWish(); } });
@@ -421,7 +427,7 @@ function load(p){
   me = p ? p.id : null;
   draft = p ? p.items.map(i => ({...i})) : []; clearAdd(); drawWishes();
   $('note').value = p ? (p.note || '') : '';
-  $('noteBox').open = !!(p && p.note);
+  setOpen('noteBox', !!(p && p.note));
 }
 
 document.addEventListener('click', e => {
