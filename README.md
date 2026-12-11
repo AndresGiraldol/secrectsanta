@@ -8,6 +8,7 @@ Lista de regalos para el amigo secreto de la familia. Se usa desde el celular y 
 - `index.html`: la página.
 - `config.js`: la URL y la clave anon de Supabase.
 - `setup.sql`: crea las tablas, los participantes y las reglas de seguridad (se corre una vez en el SQL Editor de Supabase).
+- `migracion-links-fotos.sql`: agrega links y fotos opcionales a cada regalo y la carpeta `regalos` de Supabase Storage (se corre una vez, después de `setup.sql`).
 
 ## Cambios
 - **Fecha, presupuesto o lugar:** Supabase → Table Editor → `santa_settings`.
