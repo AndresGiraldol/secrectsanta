@@ -225,8 +225,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </section>
 
 </div></main>
-<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p></footer>
+<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p><p style="color:var(--mute);font-size:13px;margin:6px 0 0">versión 6</p></footer>
 
+<script>
+/* Si algo falla, mostrarlo en la página para poder arreglarlo. */
+function showErr(m){ const el = document.getElementById('netMsg'); if (el) { el.textContent = 'Algo falló en este navegador: ' + m + ' (mándale esta frase al organizador)'; el.classList.add('err'); } }
+addEventListener('error', e => showErr((e.message || 'error') + (e.lineno ? ' · línea ' + e.lineno : '')));
+addEventListener('unhandledrejection', e => showErr(String(e.reason && e.reason.message || e.reason)));
+</script>
 <script src="config.js"></script>
 <script>
 const CFG = window.SANTA_CONFIG || {};
@@ -335,8 +341,14 @@ const nameBtn = (p, attr, sub) => {
 const loadingHtml = '<p class="hint">Cargando…</p>';
 
 const views = ['inicio','ver','persona','nombre','regalos','revisar','listo'];
-function go(v){ if (location.hash !== '#' + v) location.hash = v; else show(); }
+let shown = null;
+function go(v){
+  if (location.hash !== '#' + v) { try { history.pushState(null, '', '#' + v); } catch { location.hash = v; } }
+  show();
+}
 function show(){
+  if (shown === location.hash && arguments[0] === 'hash') return;
+  shown = location.hash;
   let v = location.hash.slice(1) || 'inicio';
   if (v.startsWith('p-')) { current = v.slice(2); v = 'persona'; }
   if (!views.includes(v)) v = 'inicio';
@@ -348,17 +360,19 @@ function show(){
   window.scrollTo(0, 0);
   if (['ver','persona','nombre','inicio'].includes(v)) refresh().then(() => render(v));
 }
-addEventListener('hashchange', show);
+addEventListener('hashchange', () => show('hash'));
+addEventListener('popstate', () => show('hash'));
 $('title').onclick = () => go('inicio');
 
+function setHtml(id, html){ const el = $(id); if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } }
 function render(v){
   $('title').textContent = settings.title || 'Secret Santa en familia';
   $('fDate').textContent = loaded ? (settings.date || 'Por definir') : '…';
   $('fBudget').textContent = loaded ? (settings.budget ? fmtBudget(settings.budget) : 'Por definir') : '…';
   $('fPlace').textContent = loaded ? (settings.place || 'Por definir') : '…';
-  if (v === 'ver') $('verNames').innerHTML = loaded ? people.map(p => nameBtn(p, 'data-see', h => h ? 'Ya tiene lista ✓' : 'Aún sin lista')).join('') : loadingHtml;
+  if (v === 'ver') setHtml('verNames', loaded ? people.map(p => nameBtn(p, 'data-see', h => h ? 'Ya tiene lista ✓' : 'Aún sin lista')).join('') : loadingHtml);
   if (v === 'persona'){ const p = byId(current); $('personCard').innerHTML = p ? cardHtml(p) : (loaded ? '<p class="wait">No encontramos a esa persona.</p>' : loadingHtml); }
-  if (v === 'nombre') $('mineNames').innerHTML = loaded ? people.map(p => nameBtn(p, 'data-mine', h => h ? 'Ya escribiste — toca para cambiar' : '')).join('') : loadingHtml;
+  if (v === 'nombre') setHtml('mineNames', loaded ? people.map(p => nameBtn(p, 'data-mine', h => h ? 'Ya escribiste — toca para cambiar' : '')).join('') : loadingHtml);
   if (v === 'regalos'){ const p = byId(me); $('hola').textContent = p ? p.name.split(' ')[0] + ', ' : ''; say('rMsg', ''); }
   if (v === 'revisar'){ const f = readForm(); $('preview').innerHTML = cardHtml({name: f.name, items: f.items, note: f.note}); say('sMsg', ''); }
 }
