@@ -96,6 +96,12 @@ textarea{min-height:200px;line-height:1.5;resize:vertical}
 .card li{margin-bottom:12px}
 .card li a{color:var(--acc);font-weight:800;margin-left:6px;white-space:nowrap}
 .card .note{margin:0 18px 16px;color:var(--mute);font-size:19px}
+.card .sizes{display:flex;flex-wrap:wrap;gap:8px;margin:0 18px 14px}
+.card .sizes span{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:18px;font-weight:700}
+.card .wait+.sizes{margin-top:-6px}
+.szbox label{display:block;font-size:17px;font-weight:700;margin-bottom:4px}
+.szrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.szrow{grid-template-columns:1fr}}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .acts button{min-height:54px;font-size:18px}
 .done{text-align:center;font-size:72px;line-height:1}
@@ -191,9 +197,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button class="b-gold" id="addWish">＋ Agregar</button>
     </div>
     <p class="hint" id="wishHint">Escribe un regalo y toca <b>＋ Agregar</b>. Puedes agregar hasta 10.</p>
-    <button type="button" class="tgl" data-tgl="noteBox" aria-expanded="false" aria-controls="noteBox">➕ Agregar tallas o colores (opcional)</button>
-    <div class="panel" id="noteBox" hidden>
-      <input id="note" maxlength="200" placeholder="Ej.: talla M, me gusta el azul" aria-label="Tallas o colores">
+    <button type="button" class="tgl" data-tgl="noteBox" aria-expanded="false" aria-controls="noteBox">👕 Agregar mis tallas y colores (opcional)</button>
+    <div class="panel szbox" id="noteBox" hidden>
+      <div class="szrow">
+        <div><label for="szCamisa">👕 Camisa o blusa</label><input id="szCamisa" maxlength="20" placeholder="Ej.: M"></div>
+        <div><label for="szPantalon">👖 Pantalón</label><input id="szPantalon" maxlength="20" placeholder="Ej.: 32 o 10"></div>
+        <div><label for="szZapatos">👟 Zapatos</label><input id="szZapatos" maxlength="20" placeholder="Ej.: 38"></div>
+      </div>
+      <div><label for="note">🎨 Colores favoritos u otras pistas</label><input id="note" maxlength="200" placeholder="Ej.: me gusta el azul, nada de perfumes"></div>
     </div>
     <div class="msg" id="rMsg" role="status"></div>
     <button class="b-red next" id="toRevisar">Siguiente →</button>
@@ -225,7 +236,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </section>
 
 </div></main>
-<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p><p style="color:var(--mute);font-size:13px;margin:6px 0 0">versión 6</p></footer>
+<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p><p style="color:var(--mute);font-size:13px;margin:6px 0 0">versión 7</p></footer>
 
 <script>
 /* Si algo falla, mostrarlo en la página para poder arreglarlo. */
@@ -255,7 +266,7 @@ const say = (el, t, err) => { $(el).textContent = t; $(el).classList.toggle('err
 /* ---------- datos ---------- */
 const DEMO_DATA = {settings: {title: 'Secret Santa en familia', date: 'Algun Dia de Dic', budget: '150000', place: 'Casa De Isa o Alma'},
   people: ['Alma Lucia','Ana Maria','Andres','Daniel','Isabela','Juanita','Juliana'].map(n => ({id: n.toLowerCase().replace(/\s+/g,'-'), name: n, wishes: [], note: ''}))};
-const norm = p => ({...p, items: Array.isArray(p.items) && p.items.length ? p.items : (p.wishes || []).map(t => typeof t === 'string' ? {t} : t)});
+const norm = p => ({...p, sizes: p.sizes && typeof p.sizes === 'object' ? p.sizes : {}, items: Array.isArray(p.items) && p.items.length ? p.items : (p.wishes || []).map(t => typeof t === 'string' ? {t} : t)});
 function demoGet(){ try { return JSON.parse(localStorage.getItem('ss-demo')) || DEMO_DATA; } catch { return DEMO_DATA; } }
 
 async function fetchAll(){
@@ -268,10 +279,12 @@ async function fetchAll(){
   people = (await a.json()).map(norm);
   settings = (await b.json())[0] || {};
 }
-async function saveList(id, items, note){
+const SZ = [['camisa', '👕 Camisa', 'szCamisa'], ['pantalon', '👖 Pantalón', 'szPantalon'], ['zapatos', '👟 Zapatos', 'szZapatos']];
+const sizesText = sz => SZ.filter(([k]) => sz && sz[k]).map(([k, l]) => `${l} ${sz[k]}`).join(' · ');
+async function saveList(id, items, note, sizes){
   const wishes = items.map(i => i.t);
   if (DEMO){
-    const d = demoGet(); const p = d.people.find(x => x.id === id); p.items = items; p.wishes = wishes; p.note = note;
+    const d = demoGet(); const p = d.people.find(x => x.id === id); p.items = items; p.wishes = wishes; p.note = note; p.sizes = sizes;
     try { localStorage.setItem('ss-demo', JSON.stringify(d)); } catch { throw new Error('demo-space'); }
     return;
   }
@@ -279,7 +292,13 @@ async function saveList(id, items, note){
     method: 'PATCH', headers: {...H, Prefer: 'return=representation'},
     body: JSON.stringify({...body, note, updated_at: new Date().toISOString()})
   });
-  let r = await patch({items, wishes});
+  let r = await patch({items, wishes, sizes});
+  if (!r.ok && /sizes/.test(await r.clone().text())) {
+    // La base de datos aún no tiene la columna de tallas: guardarlas dentro de las pistas.
+    const t = sizesText(sizes); note = (t ? t + (note ? ' · ' : '') : '') + note;
+    note = note.slice(0, 200);
+    r = await patch({items, wishes});
+  }
   if (!r.ok) {
     const err = await r.text();
     if (!/items/.test(err)) throw new Error('save');
@@ -330,9 +349,11 @@ function itemHtml(i){
 }
 function cardHtml(p){
   const body = p.items.length
-    ? `<ul>${p.items.map(itemHtml).join('')}</ul>${p.note ? `<p class="note">👕 ${esc(p.note)}</p>` : ''}`
+    ? `<ul>${p.items.map(itemHtml).join('')}</ul>`
     : `<p class="wait">${esc(p.name)} todavía no ha escrito su lista.<br>Vuelve a mirar más tarde 🎄</p>`;
-  return `<article class="card"><div class="top"><div class="ini">${esc(initials(p.name))}</div><h3>${esc(p.name)}</h3></div>${body}</article>`;
+  const sz = SZ.filter(([k]) => p.sizes && p.sizes[k]).map(([k, l]) => `<span>${l} ${esc(p.sizes[k])}</span>`).join('');
+  const extra = (sz ? `<div class="sizes">${sz}</div>` : '') + (p.note ? `<p class="note">🎨 ${esc(p.note)}</p>` : '');
+  return `<article class="card"><div class="top"><div class="ini">${esc(initials(p.name))}</div><h3>${esc(p.name)}</h3></div>${body}${extra}</article>`;
 }
 const nameBtn = (p, attr, sub) => {
   const has = p.items.length > 0;
@@ -374,14 +395,15 @@ function render(v){
   if (v === 'persona'){ const p = byId(current); $('personCard').innerHTML = p ? cardHtml(p) : (loaded ? '<p class="wait">No encontramos a esa persona.</p>' : loadingHtml); }
   if (v === 'nombre') setHtml('mineNames', loaded ? people.map(p => nameBtn(p, 'data-mine', h => h ? 'Ya escribiste — toca para cambiar' : '')).join('') : loadingHtml);
   if (v === 'regalos'){ const p = byId(me); $('hola').textContent = p ? p.name.split(' ')[0] + ', ' : ''; say('rMsg', ''); }
-  if (v === 'revisar'){ const f = readForm(); $('preview').innerHTML = cardHtml({name: f.name, items: f.items, note: f.note}); say('sMsg', ''); }
+  if (v === 'revisar'){ const f = readForm(); $('preview').innerHTML = cardHtml({name: f.name, items: f.items, note: f.note, sizes: f.sizes}); say('sMsg', ''); }
 }
 
 /* ---------- formulario ---------- */
 let draft = [], lastMe = null;
 function readForm(){
   const p = byId(me);
-  return {name: p ? p.name : '', items: draft.slice(0, 10), note: $('note').value.trim().slice(0, 200)};
+  const sizes = {}; SZ.forEach(([k, , id]) => { const v = $(id).value.trim().slice(0, 20); if (v) sizes[k] = v; });
+  return {name: p ? p.name : '', items: draft.slice(0, 10), note: $('note').value.trim().slice(0, 200), sizes};
 }
 function drawWishes(){
   $('wishList').innerHTML = draft.map((w, i) => {
@@ -441,7 +463,8 @@ function load(p){
   me = p ? p.id : null;
   draft = p ? p.items.map(i => ({...i})) : []; clearAdd(); drawWishes();
   $('note').value = p ? (p.note || '') : '';
-  setOpen('noteBox', !!(p && p.note));
+  SZ.forEach(([k, , id]) => { $(id).value = p && p.sizes && p.sizes[k] || ''; });
+  setOpen('noteBox', !!(p && (p.note || Object.keys(p.sizes || {}).length)));
 }
 
 document.addEventListener('click', e => {
@@ -461,8 +484,8 @@ $('save').onclick = async () => {
   busy = true; $('save').disabled = true; say('sMsg', 'Guardando…');
   const f = readForm();
   try {
-    await saveList(me, f.items, f.note);
-    const p = byId(me); if (p) { p.items = f.items; p.note = f.note; }
+    await saveList(me, f.items, f.note, f.sizes);
+    const p = byId(me); if (p) { p.items = f.items; p.note = f.note; p.sizes = f.sizes; }
     lastMe = me; load(null); go('listo');
   } catch (e) {
     say('sMsg', e && e.message === 'needs-migration' ? 'Las fotos todavía no se pueden guardar: falta actualizar la base de datos. Quita las fotos o avísale al organizador.'
