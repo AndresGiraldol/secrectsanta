@@ -99,9 +99,8 @@ textarea{min-height:200px;line-height:1.5;resize:vertical}
 .card .sizes{display:flex;flex-wrap:wrap;gap:8px;margin:0 18px 14px}
 .card .sizes span{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:18px;font-weight:700}
 .card .wait+.sizes{margin-top:-6px}
-.szbox label{display:block;font-size:17px;font-weight:700;margin-bottom:4px}
-.szrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:480px){.szrow{grid-template-columns:1fr}}
+.szbox{display:grid;gap:16px}
+.szf label{display:block;font-size:21px;font-weight:800;margin-bottom:6px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .acts button{min-height:54px;font-size:18px}
 .done{text-align:center;font-size:72px;line-height:1}
@@ -172,8 +171,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <!-- Escribir 1: nombre -->
   <section class="view" id="v-nombre">
     <button class="back" data-go="inicio">← Atrás</button>
-    <div class="prog"><i class="on"></i><i></i><i></i></div>
-    <p class="pl">Paso 1 de 3</p>
+    <div class="prog"><i class="on"></i><i></i><i></i><i></i></div>
+    <p class="pl">Paso 1 de 4</p>
     <p class="q">¿Quién eres? Toca tu nombre</p>
     <div class="names" id="mineNames"></div>
   </section>
@@ -181,8 +180,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <!-- Escribir 2: regalos -->
   <section class="view" id="v-regalos">
     <button class="back" data-go="nombre">← Atrás</button>
-    <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
-    <p class="pl">Paso 2 de 3</p>
+    <div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <p class="pl">Paso 2 de 4</p>
     <p class="q"><span id="hola"></span>¿qué te gustaría recibir?</p>
     <ul class="wl" id="wishList"></ul>
     <div class="addbox">
@@ -197,24 +196,34 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button class="b-gold" id="addWish">＋ Agregar</button>
     </div>
     <p class="hint" id="wishHint">Escribe un regalo y toca <b>＋ Agregar</b>. Puedes agregar hasta 10.</p>
-    <button type="button" class="tgl" data-tgl="noteBox" aria-expanded="false" aria-controls="noteBox">👕 Agregar mis tallas y colores (opcional)</button>
-    <div class="panel szbox" id="noteBox" hidden>
-      <div class="szrow">
-        <div><label for="szCamisa">👕 Camisa o blusa</label><input id="szCamisa" maxlength="20" placeholder="Ej.: M"></div>
-        <div><label for="szPantalon">👖 Pantalón</label><input id="szPantalon" maxlength="20" placeholder="Ej.: 32 o 10"></div>
-        <div><label for="szZapatos">👟 Zapatos</label><input id="szZapatos" maxlength="20" placeholder="Ej.: 38"></div>
-      </div>
-      <div><label for="note">🎨 Colores favoritos u otras pistas</label><input id="note" maxlength="200" placeholder="Ej.: me gusta el azul, nada de perfumes"></div>
-    </div>
     <div class="msg" id="rMsg" role="status"></div>
-    <button class="b-red next" id="toRevisar">Siguiente →</button>
+    <button class="b-red next" id="toTallas">Siguiente →</button>
+  </section>
+
+  <!-- Escribir 3: tallas -->
+  <section class="view" id="v-tallas">
+    <button class="back" data-go="regalos">← Atrás</button>
+    <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="pl">Paso 3 de 4</p>
+    <p class="q">¿Cuáles son tus tallas?</p>
+    <p class="hint" style="margin:-8px 0 16px">Llena solo las que quieras. Si no quieres, toca <b>Saltar</b>.</p>
+    <div class="szbox">
+      <div class="szf"><label for="szCamisa">👕 Camisa o blusa</label><input id="szCamisa" maxlength="20" placeholder="Ej.: M" enterkeyhint="next"></div>
+      <div class="szf"><label for="szPantalon">👖 Pantalón</label><input id="szPantalon" maxlength="20" placeholder="Ej.: 32 o 10" enterkeyhint="next"></div>
+      <div class="szf"><label for="szZapatos">👟 Zapatos</label><input id="szZapatos" maxlength="20" placeholder="Ej.: 38" enterkeyhint="next"></div>
+      <div class="szf"><label for="note">🎨 Colores que te gustan u otras pistas</label><input id="note" maxlength="200" placeholder="Ej.: me gusta el azul" enterkeyhint="done"></div>
+    </div>
+    <div class="stack next">
+      <button class="b-red" id="toRevisar">Siguiente →</button>
+      <button class="b-sec" id="skipTallas">Saltar este paso</button>
+    </div>
   </section>
 
   <!-- Escribir 3: guardar -->
   <section class="view" id="v-revisar">
-    <button class="back" data-go="regalos">← Atrás</button>
-    <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-    <p class="pl">Paso 3 de 3</p>
+    <button class="back" data-go="tallas">← Atrás</button>
+    <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <p class="pl">Paso 4 de 4</p>
     <p class="q">Así se verá tu lista</p>
     <div id="preview"></div>
     <div class="stack next">
@@ -236,7 +245,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </section>
 
 </div></main>
-<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p><p style="color:var(--mute);font-size:13px;margin:6px 0 0">versión 7</p></footer>
+<footer><p style="color:var(--mute);font-size:17px;margin:0">¡Felices fiestas! 🎄 Shhh… nadie debe saber a quién le regalas.</p><p style="color:var(--mute);font-size:13px;margin:6px 0 0">versión 8</p></footer>
 
 <script>
 /* Si algo falla, mostrarlo en la página para poder arreglarlo. */
@@ -361,7 +370,7 @@ const nameBtn = (p, attr, sub) => {
 };
 const loadingHtml = '<p class="hint">Cargando…</p>';
 
-const views = ['inicio','ver','persona','nombre','regalos','revisar','listo'];
+const views = ['inicio','ver','persona','nombre','regalos','tallas','revisar','listo'];
 let shown = null;
 function go(v){
   if (location.hash !== '#' + v) { try { history.pushState(null, '', '#' + v); } catch { location.hash = v; } }
@@ -374,8 +383,8 @@ function show(){
   if (v.startsWith('p-')) { current = v.slice(2); v = 'persona'; }
   if (!views.includes(v)) v = 'inicio';
   if (loaded && v === 'persona' && !byId(current)) v = 'ver';
-  if ((v === 'regalos' || v === 'revisar') && !byId(me)) v = 'nombre';
-  if (v === 'revisar' && !readForm().items.length) v = 'regalos';
+  if (['regalos','tallas','revisar'].includes(v) && !byId(me)) v = 'nombre';
+  if ((v === 'revisar' || v === 'tallas') && !readForm().items.length) v = 'regalos';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   render(v);
   window.scrollTo(0, 0);
@@ -464,7 +473,6 @@ function load(p){
   draft = p ? p.items.map(i => ({...i})) : []; clearAdd(); drawWishes();
   $('note').value = p ? (p.note || '') : '';
   SZ.forEach(([k, , id]) => { $(id).value = p && p.sizes && p.sizes[k] || ''; });
-  setOpen('noteBox', !!(p && (p.note || Object.keys(p.sizes || {}).length)));
 }
 
 document.addEventListener('click', e => {
@@ -473,12 +481,17 @@ document.addEventListener('click', e => {
   const mine = e.target.closest('[data-mine]');
   if (mine) { const p = byId(mine.dataset.mine); if (me !== p.id) load(p); go('regalos'); }
 });
-$('toRevisar').onclick = () => {
+$('toTallas').onclick = () => {
   if (uploading) { say('rMsg', 'Espera a que termine de subir la foto…', true); return; }
   if ($('newWish').value.trim() && !addWish()) return;
   if (!draft.length) { say('rMsg', 'Agrega al menos un regalo ☝️', true); $('newWish').focus(); return; }
-  go('revisar');
+  go('tallas');
 };
+$('toRevisar').onclick = () => go('revisar');
+$('skipTallas').onclick = () => go('revisar');
+['szCamisa','szPantalon','szZapatos','note'].forEach((id, i, a) => $(id).addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); if (a[i + 1]) $(a[i + 1]).focus(); else go('revisar'); }
+}));
 $('save').onclick = async () => {
   if (busy) return;
   busy = true; $('save').disabled = true; say('sMsg', 'Guardando…');
